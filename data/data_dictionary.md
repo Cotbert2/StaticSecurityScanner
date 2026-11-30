@@ -17,3 +17,9 @@ Cada fila de `pilot.csv` representa un fragmento de código o configuración con
 | `owasp_api_ids` | Identificadores de OWASP API Security Top 10:2023 aplicables. |
 
 Los campos de identificadores admiten varios valores separados por `|`. Un campo vacío indica que no se asignó ninguna etiqueta de ese catálogo. El CSV de correspondencias registra una relación por fila, con su fuente y las condiciones de aplicación.
+
+## Particiones
+
+`pilot_split.json` identifica los proyectos del piloto reservados para
+entrenamiento, validación y prueba. El dataset final tendrá su propio
+manifiesto por proyecto y su documentación de procedencia.

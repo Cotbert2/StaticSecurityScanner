@@ -36,8 +36,12 @@ python scripts/preview_features.py
 ```
 
 El diccionario y la procedencia del piloto están en `data/`. Los notebooks
-incluyen celdas ejecutables para Sample, Explore y Modify. El entrenamiento, la
-evaluación y el escaneo de repositorios quedan pendientes.
+cubren las cinco fases de SEMMA con el piloto. Ejecuta `04_model.ipynb` para
+comparar dos clasificadores y guardar el pipeline binario en `models/pilot.joblib`.
+Luego ejecuta `05_assess.ipynb` para evaluar el proyecto reservado y generar
+`reports/pilot/assessment.json` y `reports/pilot/assessment.html`. Los resultados
+describen el piloto. El dataset final, la clasificación OWASP y el comando
+`scan` siguen pendientes.
 
 ## Inventario preliminar de un proyecto
 
@@ -46,6 +50,18 @@ static-security-scanner discover .
 ```
 
 El comando imprime un inventario JSON de directorios candidatos según sus
-manifiestos y de archivos fuente Python, JavaScript y TypeScript. Un
-`pom.xml` identifica un directorio candidato. Los archivos `.java` quedan
-fuera del inventario actual. El comando solo examina rutas.
+manifiestos y de archivos fuente Java, Python, JavaScript y TypeScript. Un
+`pom.xml` identifica un directorio candidato. El comando solo examina rutas.
+
+## Organización
+
+- `data/` contiene el dataset piloto, su procedencia, las particiones por
+  proyecto y el mapeo CWE–OWASP.
+- `notebooks/` contiene los cinco notebooks SEMMA.
+- `src/static_security_scanner/` contiene la CLI, el inventario, el contrato
+  de unidades de análisis y los módulos de características, modelado y reportes.
+- `models/` documenta dónde se generan los pipelines serializados.
+- `docs/` se reserva para el informe técnico y los reportes versionados.
+
+El extra `semma` incluye las herramientas de notebooks. El extra `scan`
+agrupa las dependencias previstas para la inferencia, sin JupyterLab.

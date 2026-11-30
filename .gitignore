@@ -7,3 +7,5 @@ dist/
 .ipynb_checkpoints/
 
 /reports/
+
+/models/*.joblib

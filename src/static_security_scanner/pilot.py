@@ -82,8 +82,9 @@ def explore(rows: list[dict[str, str]], output: Path) -> None:
 
 
 def preview_features(rows: list[dict[str, str]]) -> None:
-    from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.model_selection import GroupShuffleSplit
+
+    from .features import make_vectorizer
 
     groups = [row["source_project"] for row in rows]
     if len(set(groups)) < 2:
@@ -92,9 +93,7 @@ def preview_features(rows: list[dict[str, str]]) -> None:
     train, reserved = next(
         GroupShuffleSplit(n_splits=1, test_size=0.33, random_state=42).split(rows, groups=groups)
     )
-    vectorizer = TfidfVectorizer(
-        analyzer="char", ngram_range=(3, 5), lowercase=False, max_features=300
-    )
+    vectorizer = make_vectorizer()
     matrix = vectorizer.fit_transform([rows[index]["content"] for index in train])
     names = vectorizer.get_feature_names_out()
     example = rows[train[0]]["id"]

@@ -9,7 +9,8 @@ description = "Escáner de seguridad para proyectos de microservicios"
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
-semma = ["jupyterlab", "matplotlib", "pandas", "scikit-learn"]
+scan = ["joblib", "scikit-learn"]
+semma = ["jupyterlab", "matplotlib", "pandas", "joblib", "scikit-learn"]
 
 [project.scripts]
 static-security-scanner = "static_security_scanner.cli:main"

@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 MANIFESTS = {"package.json", "pom.xml", "requirements.txt", "pyproject.toml"}
-LANGUAGES = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript",
+LANGUAGES = {".java": "Java", ".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript",
              ".ts": "TypeScript", ".tsx": "TypeScript"}
 EXCLUDED = {".git", "node_modules", ".venv", "venv", "__pycache__",
             "dist", "build", "coverage", ".next", ".venv-jupyter"}

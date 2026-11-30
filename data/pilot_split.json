@@ -1,0 +1,5 @@
+{
+  "train": ["catalog", "inventory", "orders", "payments"],
+  "validation": ["shipping"],
+  "test": ["support"]
+}
