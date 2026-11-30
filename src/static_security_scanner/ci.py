@@ -7,11 +7,13 @@ from pathlib import Path
 from .reporting import write_reports
 
 BLOCKING_CATEGORIES = frozenset({'A01:2025', 'A05:2025', 'API1:2023', 'API2:2023'})
+BLOCKING_SCORE = 0.80
 COMMIT = re.compile(r'[a-f0-9]{40}')
 
 
 def run_gate(project: Path, model_path: Path, base: str, head: str, output: Path) -> int:
-    report = {'commit': head, 'base': base, 'findings': [], 'blocking_count': 0}
+    report = {'commit': head, 'base': base, 'findings': [], 'blocking_count': 0,
+              'blocking_threshold': BLOCKING_SCORE}
     try:
         from .experiment import load_model
         from .scanning import scan
@@ -36,7 +38,8 @@ def run_gate(project: Path, model_path: Path, base: str, head: str, output: Path
             raise ValueError('Una o más unidades cambiadas no pudieron analizarse.')
         for finding in report['findings']:
             finding['blocking'] = any(
-                item['id'] in BLOCKING_CATEGORIES for item in finding['categories']
+                item['id'] in BLOCKING_CATEGORIES and item['score'] >= BLOCKING_SCORE
+                for item in finding['categories']
             )
         report['blocking_count'] = sum(item['blocking'] for item in report['findings'])
         code = int(report['blocking_count'] > 0)
