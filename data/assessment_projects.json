@@ -1,0 +1,12 @@
+[
+  {
+    "name": "crapi",
+    "repository": "https://github.com/OWASP/crAPI.git",
+    "revision": "b5fc307f3e5f875809b095b771108ef342a33724"
+  },
+  {
+    "name": "online-boutique",
+    "repository": "https://github.com/GoogleCloudPlatform/microservices-demo.git",
+    "revision": "c7cb6d5bfd6ea3aed768634ebbcb98cb7a523712"
+  }
+]

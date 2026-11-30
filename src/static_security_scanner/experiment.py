@@ -59,7 +59,7 @@ def fit_candidates(train, validation):
         metrics[name] = evaluate(artifact, validation)
         artifacts[name] = artifact
     best = max(metrics, key=lambda name: metrics[name]['owasp_macro_f1'])
-    return artifacts[best], metrics
+    return best, artifacts, metrics
 
 
 def scores(artifact, texts):
@@ -104,9 +104,11 @@ def evaluate(artifact, rows):
 
 def train(dataset, model_path):
     splits = partition(dataset)
-    selected, metrics = fit_candidates(splits['train'], splits['validation'])
+    best, candidates, metrics = fit_candidates(splits['train'], splits['validation'])
     model_path.parent.mkdir(parents=True, exist_ok=True)
+    selected = candidates[best]
     joblib.dump(selected, model_path)
+    joblib.dump(candidates, model_path.with_name('candidates.joblib'))
     return selected, metrics
 
 
