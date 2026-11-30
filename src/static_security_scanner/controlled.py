@@ -80,6 +80,9 @@ def controlled_rows():
                     else:
                         content = 'def handle():\n    ' + body + '\n'
                     entry = 'api' if api else 'source'
+                    if api:
+                        decorator = '@GetMapping("/resource")' if extension == 'java' else '@router.get("/resource")'
+                        content = decorator + '\n' + content
                     case = f'{family}-{int(vulnerable)}'
                     yield record(case, project, family, 'data/dataset_sources.md',
                                  f'{entry}/{case}.{extension}', language, entry, content,

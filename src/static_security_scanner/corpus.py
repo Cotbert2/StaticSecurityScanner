@@ -99,6 +99,15 @@ def check_dataset(rows):
         raise ValueError('Hay identificadores duplicados.')
     assignments = {}
     for row in rows:
+        if row['split'] not in {'train', 'validation', 'test'}:
+            raise ValueError(f"Partición inválida en {row['id']}.")
+        truth = str(row['is_vulnerable'])
+        if truth not in {'0', '1'}:
+            raise ValueError(f"Etiqueta binaria inválida en {row['id']}.")
+        if (truth == '1') != bool(row['cwe_ids']):
+            raise ValueError(f"Etiqueta CWE inconsistente en {row['id']}.")
+        if not all(row[field].strip() for field in ('content', 'source_ref', 'justification')):
+            raise ValueError(f"Falta contenido o trazabilidad en {row['id']}.")
         for field in ('source_project', 'family'):
             key = (field, row[field])
             if assignments.setdefault(key, row['split']) != row['split']:

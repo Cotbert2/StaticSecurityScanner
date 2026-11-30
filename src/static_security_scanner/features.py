@@ -25,7 +25,7 @@ def clean_content(content: str) -> str:
 # Señales observables y simétricas para los estados con y sin controles.
 # Se entregan como características al clasificador supervisado.
 SIGNALS = {
-    'object_lookup': r'findbyid\(|\.fetch\(|\.read\(ref|\.get\(ref|storage\.load\(|drafts\.find\(',
+    'object_lookup': r'\.(?:findbyid|fetch|read|get|load|find)\s*\(\s*[a-z_]\w*\s*\)',
     'owner_check': r'owner|fetchowned|readowned|find_for_user',
     'token_parse': r'\.decode\(|read.?claims|parse.?session',
     'token_verification': r'verify|verified',

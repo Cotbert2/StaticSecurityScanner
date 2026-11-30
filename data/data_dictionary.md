@@ -23,3 +23,18 @@ Los campos de identificadores admiten varios valores separados por `|`. Un campo
 `pilot_split.json` identifica los proyectos del piloto reservados para
 entrenamiento, validación y prueba. El dataset final tendrá su propio
 manifiesto por proyecto y su documentación de procedencia.
+
+## Dataset del laboratorio
+
+`dataset.csv` mantiene las columnas del piloto y añade los siguientes campos.
+Su construcción se documenta en [dataset_sources.md](dataset_sources.md).
+
+| Campo | Descripción |
+| --- | --- |
+| `family` | Grupo de casos relacionados que debe permanecer en una sola partición. |
+| `justification` | Justificación basada en la etiqueta oficial o en el control de seguridad revisado. |
+| `split` | Partición fija del registro: `train`, `validation` o `test`. |
+
+El contenido original se conserva para poder auditar el muestreo. El pipeline
+elimina marcas de etiquetado al calcular las características. Los proyectos
+externos de Assess se registran aparte y no se incorporan al CSV.
