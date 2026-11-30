@@ -9,3 +9,5 @@ dist/
 /reports/
 
 /models/*.joblib
+
+/data/raw/

@@ -65,3 +65,10 @@ manifiestos y de archivos fuente Java, Python, JavaScript y TypeScript. Un
 
 El extra `semma` incluye las herramientas de notebooks. El extra `scan`
 agrupa las dependencias previstas para la inferencia, sin JupyterLab.
+
+## Fuentes públicas
+
+Descarga o verifica OWASP Benchmark Java, OWASP Benchmark Python y NIST
+SARD Juliet Java con `python3 scripts/fetch_public_datasets.py`. Las
+revisiones y etiquetas de origen están documentadas en
+[`data/public_sources.md`](data/public_sources.md).
