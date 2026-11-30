@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ArrowColor #24495D
+skinparam rectangle {
+  BackgroundColor #F1F6F8
+  BorderColor #52758A
+  FontColor #152F3D
+  RoundCorner 12
+}
+rectangle "**Sample**\nFuentes, etiquetas\ny particiones" as S
+rectangle "**Explore**\nDistribución y\ncobertura OWASP" as E
+rectangle "**Modify**\nTF-IDF y señales\nAjuste: entrenamiento" as T
+rectangle "**Model**\nDos clasificadores\nSelección: validación" as M
+rectangle "**Assess**\nPrueba reservada\ny escaneos externos" as A
+S --> E
+E --> T
+T --> M
+M --> A
+@enduml

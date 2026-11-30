@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ArrowColor #24495D
+skinparam rectangle {
+  BackgroundColor #F1F6F8
+  BorderColor #52758A
+  FontColor #152F3D
+  RoundCorner 12
+}
+rectangle "Fuentes públicas\ny casos controlados" as Fuentes
+rectangle "Dataset etiquetado\ny dividido por proyecto" as Dataset
+rectangle "Notebooks SEMMA\nEntrenamiento y evaluación" as SEMMA
+rectangle "scanner.joblib\nTransformación y clasificadores" as Modelo #DEECF2
+
+rectangle "Proyecto de microservicios\nJava, Python, API y configuración" as Proyecto
+rectangle "CLI\nInventario y extracción de unidades" as CLI
+rectangle "Inferencia supervisada\nEvidencia y categorías OWASP" as Inferencia
+rectangle "Reportes\nJSON y HTML" as Reportes
+
+Fuentes -right-> Dataset
+Dataset -right-> SEMMA
+SEMMA -right-> Modelo
+Proyecto -right-> CLI
+CLI -right-> Inferencia
+Inferencia -right-> Reportes
+Modelo -down-> Inferencia : carga
+Fuentes -[hidden]down-> Proyecto
+Dataset -[hidden]down-> CLI
+@enduml

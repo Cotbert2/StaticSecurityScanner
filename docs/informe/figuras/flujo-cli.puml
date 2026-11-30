@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam ArrowColor #24495D
+skinparam activity {
+  BackgroundColor #F1F6F8
+  BorderColor #52758A
+  FontColor #152F3D
+  DiamondBackgroundColor #DEECF2
+  DiamondBorderColor #52758A
+}
+start
+:Cargar modelo y descubrir archivos;
+:Extraer unidades con ruta y líneas;
+:Calcular puntuaciones;
+if (¿La unidad alcanza\nalgún umbral aplicable?) then (sí)
+  :Registrar categoría o dejar\npendiente de clasificación;
+else (no)
+  :Omitir unidad;
+endif
+:Exportar hallazgos a JSON y HTML;
+stop
+@enduml

@@ -1,0 +1,233 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{balance}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\graphicspath{{figuras/}}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+breaklines=true,showstringspaces=false,frame=single,framerule=0.3pt}
+
+\title{Minería de datos para clasificar posibles vulnerabilidades en microservicios\\
+\large Laboratorio 1\,---\,StaticSecurityScanner}
+\author{\IEEEauthorblockN{Mateo Jarén García Galarza, Carlos Campoverde,\\
+Jonathan Javier Jaguaco Quituisaca y Erick Patricio Obando Zapato}
+\IEEEauthorblockA{Universidad de Las Fuerzas Armadas \textquotedblleft{}ESPE\textquotedblright{}\\
+Carrera de Ingeniería en Software\\
+36902-Desarrollo de Software Seguro\\
+Docente: Angel Geovanny Cudco Pomoguali}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se desarrolló un escáner estático que usa aprendizaje supervisado para señalar posibles debilidades de seguridad en repositorios de microservicios. Se aplicó SEMMA a 1\,109 unidades etiquetadas, de las cuales 548 eran negativas para la debilidad evaluada. Se compararon regresión logística y bosque aleatorio con una representación que combina TF-IDF de caracteres y señales sintácticas. La regresión logística obtuvo un F1 macro OWASP de 1,00 en una prueba controlada de 22 unidades, con aciertos en cinco categorías web y cuatro de API. El escáner también procesó crAPI y Online Boutique. De sus 121 alertas, 116 quedaron pendientes de clasificación y una revisión puntual identificó una asignación incorrecta. Los resultados respaldan el uso de la herramienta para localizar evidencia y priorizar revisiones. Su capacidad para clasificar riesgos en proyectos externos requiere una evaluación más amplia.
+\end{abstract}
+
+\begin{IEEEkeywords}
+microservicios, SEMMA, aprendizaje supervisado, OWASP
+\end{IEEEkeywords}
+
+\section{Introducción}
+En un microservicio, un control de seguridad puede estar repartido entre la ruta que recibe una solicitud, la función que consulta los datos y la configuración de despliegue. Un fragmento aislado puede mostrar un indicio, aunque la evidencia necesaria para determinar si existe una vulnerabilidad esté en otra parte del proyecto. Esa diferencia motivó el diseño de StaticSecurityScanner \cite{project}.
+
+El objetivo fue construir una herramienta que recorra un repositorio desde su raíz y devuelva alertas que puedan rastrearse hasta el código. El alcance incluye Java, Python, archivos OpenAPI o Swagger y configuraciones reconocidas, como manifiestos de compilación, dependencias y despliegue. La pregunta del laboratorio es en qué medida el análisis estático permite identificar y clasificar posibles vulnerabilidades en proyectos que quedaron fuera del entrenamiento.
+
+\section{Fundamentos y fuentes de datos}
+OWASP Top 10:2025 organiza riesgos de aplicaciones web. OWASP API Security Top 10:2023 se centra en las interfaces de programación \cite{web,api}. Una debilidad puede tener una categoría en ambos catálogos. Por ejemplo, una falta de autorización sobre el objeto solicitado puede corresponder a A01:2025 y API1:2023 si pertenece a un endpoint. CWE identifica la debilidad y OWASP proporciona la categoría de riesgo. La correspondencia se documentó en \path{data/cwe_owasp.csv}.
+
+Las fuentes principales fueron OWASP Benchmark Java 1.2, OWASP Benchmark Python 0.1 y Juliet Java 1.3, publicado en NIST SARD \cite{benchmark,benchmarkpy,juliet}. Los benchmarks proporcionan el identificador del caso, su CWE y la etiqueta esperada. En Juliet se recuperaron métodos sobre manejo de excepciones. El conjunto se completó con el piloto del repositorio y casos controlados que incluyen código de API y configuraciones. Una etiqueta negativa indica que la unidad carece de la debilidad evaluada según la referencia empleada.
+
+\section{Metodología SEMMA}
+SEMMA organiza el trabajo en \textit{Sample}, \textit{Explore}, \textit{Modify}, \textit{Model} y \textit{Assess} \cite{sas}. La Fig.~\ref{fig:semma} muestra las fases y qué partición intervino en cada decisión.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.94\textwidth]{semma.pdf}
+\caption{Flujo SEMMA del laboratorio. La selección del modelo usa validación y la prueba se reserva para la evaluación final.}
+\label{fig:semma}
+\end{figure*}
+
+\subsection{Sample}
+Se muestrearon positivos y negativos por CWE en ambos benchmarks. Cada registro conserva revisión de origen, ruta, lenguaje, familia, justificación y etiquetas. Se descartaron repeticiones detectadas a partir del texto normalizado. En Juliet se tomaron métodos completos, porque un archivo puede contener ejemplos de ambas clases. Las revisiones e índices para reconstruir el dataset constan en \path{data/public_sources.json}.
+
+Los benchmarks y el piloto se destinaron a entrenamiento. Validación y prueba se reservaron por proyecto controlado, manteniendo juntos los pares de una misma familia. Separar grupos relacionados reduce el riesgo de medir el desempeño sobre variantes ya vistas \cite{groupcv}. La Tabla~\ref{tab:split} muestra los tamaños efectivos.
+
+\begin{table}[!t]
+\caption{Distribución de registros por partición}
+\label{tab:split}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Partición & Positivos & Negativos & Total\\
+\midrule
+Entrenamiento & 539 & 526 & 1\,065\\
+Validación & 11 & 11 & 22\\
+Prueba & 11 & 11 & 22\\
+\midrule
+Total & 561 & 548 & 1\,109\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explore}
+El corpus contiene 665 unidades Java, 438 Python y 6 YAML. Por artefacto, hay 1\,043 unidades de código, 36 de API y 30 de configuración. El balance binario global es cercano a la mitad por clase, pero el soporte por categoría es desigual. Los benchmarks aportan gran parte del código y las etiquetas de API dependen de una colección controlada más pequeña. El total de filas, por tanto, aporta poca información sobre la evidencia disponible para cada riesgo de API.
+
+\subsection{Modify}
+El preprocesamiento oculta identificadores y comentarios que delatan las etiquetas de los benchmarks. Después combina TF-IDF de secuencias de 3 a 5 caracteres con indicadores sintácticos, como parámetros de consulta, comprobaciones de pertenencia, verificación de credenciales y lecturas acotadas \cite{tfidf}. Los indicadores ingresan como características a los clasificadores. El vocabulario, los pesos de TF-IDF y los transformadores se ajustan con entrenamiento y se reutilizan al validar, probar y escanear.
+
+Se compensó el desbalance por decisión binaria y se dio más peso a las unidades controladas que aportan contexto de API. Este diseño permite que ejemplos minoritarios influyan en el ajuste y también puede aumentar la dependencia del modelo de los patrones presentes en esos ejemplos.
+
+\subsection{Model}
+Se compararon regresión logística y bosque aleatorio con las mismas particiones y características \cite{logit,breiman}. Cada candidato aprende una decisión binaria por etiqueta, además de una decisión general de vulnerabilidad. Se aplicó un umbral de 0,50. La selección usó el F1 macro de las categorías OWASP con soporte en validación. El artefacto serializado conserva el transformador y los clasificadores usados por la CLI.
+
+\subsection{Assess}
+Se evaluaron ambos candidatos en la partición reservada. Se calcularon precisión, exhaustividad, F1 y matrices binarias por etiqueta. También se contrastaron las salidas del escáner con una referencia en proyectos controlados reservados y se escanearon dos repositorios externos, crAPI y Online Boutique \cite{crapi,boutique}. Sus revisiones están fijadas en \texttt{assessment\_projects.json}. La prueba externa aporta conteos de funcionamiento y una revisión puntual de alertas.
+
+\section{Arquitectura e implementación}
+La solución tiene una ruta de entrenamiento y otra de escaneo. La Fig.~\ref{fig:arch} muestra cómo se conectan mediante el artefacto serializado.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{arquitectura.pdf}
+\caption{Arquitectura de StaticSecurityScanner. El pipeline serializado conecta el entrenamiento con la inferencia en un repositorio nuevo.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{lstlisting}
+StaticSecurityScanner/
+|-- data/           # Dataset y manifiestos
+|-- notebooks/      # Cinco etapas SEMMA
+|-- src/
+|   +-- static_security_scanner/
+|-- models/         # Pipeline generado
+|-- reports/        # Resultados generados
++-- docs/           # Informe y diagramas
+\end{lstlisting}
+
+La CLI detecta directorios candidatos a microservicios por sus manifiestos. Registra los archivos y extrae ventanas de hasta 120 líneas, con 20 líneas de solapamiento en archivos largos. En el código fuente reconoce indicios de endpoints para aplicar el contexto de API. Cada unidad conserva el servicio candidato, la ruta y el rango en el archivo. La Fig.~\ref{fig:scan} resume las decisiones del escáner.
+
+Una unidad se incorpora al reporte si obtiene una categoría aplicable que alcanza el umbral o si lo alcanza la decisión general de vulnerabilidad. En el segundo caso, queda pendiente de clasificación si carece de categoría aplicable. JSON y HTML se generan a partir de los mismos hallazgos. Incluyen evidencia, ubicación, categorías, CWE cuando corresponde, confianza, severidad estimada con su justificación, remediación y estado de verificación. La confianza es una puntuación del clasificador. La severidad se estima por el tipo de riesgo y su impacto debe verificarse en contexto. Los reportes incluyen las veinte categorías y señalan cuáles contempla el modelo.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth,height=.41\textheight,keepaspectratio]{flujo-cli.pdf}
+\caption{Flujo del comando \texttt{scan}. La decisión se repite para cada unidad extraída.}
+\label{fig:scan}
+\end{figure}
+
+\section{Uso de la CLI}
+La instalación se realiza desde el repositorio del escáner. El extra \texttt{scan} instala las dependencias de inferencia. Para reconstruir el dataset y el modelo se instala el extra \texttt{semma}, se ejecutan los scripts de descarga y se abren los notebooks en orden, de Sample a Assess.
+
+\begin{lstlisting}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[scan]'
+static-security-scanner --help
+static-security-scanner scan --help
+\end{lstlisting}
+
+Con el entorno activo, los comandos de inventario y escaneo se ejecutan desde la raíz del proyecto que se desea revisar. Los archivos resultantes son \path{reportes/analysis.json} y \path{reportes/analysis.html}.
+
+\begin{lstlisting}
+cd /ruta/al/proyecto
+static-security-scanner discover .
+static-security-scanner scan . \
+  --standards owasp2025,api2023 \
+  --format json,html --output reportes
+\end{lstlisting}
+
+Las opciones \texttt{--standards}, \texttt{--format} y \texttt{--output} controlan los catálogos, las representaciones y el directorio de salida. En una instalación editable, el comando busca \texttt{scanner.joblib} en el directorio \texttt{models/} del escáner. Para usar otro artefacto de confianza se puede añadir \path{--model /ruta/scanner.joblib} o definir \texttt{SSC\_MODEL}.
+
+\section{Resultados y discusión}
+\subsection{Comparación de clasificadores}
+La Tabla~\ref{tab:models} presenta el F1 macro de las categorías OWASP con soporte en cada conjunto. La regresión logística obtuvo el valor más alto en validación y se eligió antes de medir el desempeño en la prueba. Esta diferencia justifica la selección en el experimento. Para determinar si se explica por la representación, las ponderaciones o el tamaño de las muestras sería necesario aislar esos factores.
+
+\begin{table}[!t]
+\caption{F1 macro de las categorías OWASP con soporte}
+\label{tab:models}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Modelo & Validación & Prueba\\
+\midrule
+Regresión logística & 1,000 & 1,000\\
+Bosque aleatorio & 0,395 & 0,456\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En los 22 registros de prueba, la regresión logística acertó las decisiones binarias y alcanzó precisión y exhaustividad de 1,00 en las nueve categorías con soporte. La Tabla~\ref{tab:coverage} muestra las coincidencias con la referencia al ejecutar también el escáner en los proyectos controlados. El resultado se debe leer junto con el soporte. Una sola omisión en API8:2023 habría dejado esa categoría sin aciertos porque cuenta con un único positivo. La prueba ofrece poca resolución para distinguir diferencias pequeñas entre modelos.
+
+\begin{table}[!t]
+\caption{Cobertura en los proyectos controlados reservados}
+\label{tab:coverage}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Categoría & Soporte & Aciertos\\
+\midrule
+A01:2025 & 2 & 2\\
+A02:2025 & 1 & 1\\
+A04:2025 & 2 & 2\\
+A05:2025 & 2 & 2\\
+A07:2025 & 2 & 2\\
+API1:2023 & 2 & 2\\
+API2:2023 & 2 & 2\\
+API4:2023 & 2 & 2\\
+API8:2023 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Repositorios externos y revisión de errores}
+Los escaneos externos procesaron 214 archivos y produjeron 121 alertas (Tabla~\ref{tab:external}). Cinco recibieron alguna categoría y las otras 116 quedaron pendientes de clasificación. En código con convenciones distintas, la señal general de riesgo fue mucho más frecuente que la atribución OWASP. Esa diferencia tiene un costo para quien revisa los resultados, porque la mayoría de las alertas todavía requiere decidir qué control verificar. Para medir precisión o exhaustividad externas haría falta una referencia que incluyera también las unidades sin alerta.
+
+\begin{table}[!t]
+\caption{Resultados operativos en repositorios externos}
+\label{tab:external}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Proyecto & Archivos & Unidades & Alertas & Clasif.\\
+\midrule
+crAPI & 179 & 260 & 109 & 4\\
+Online Boutique & 35 & 59 & 12 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En crAPI, una alerta A02:2025 coincide con la presencia de depuración en el punto de arranque del chatbot. Su impacto depende de que el despliegue ejecute ese bloque. En Online Boutique, el escáner asignó A02:2025 y API8:2023 al archivo \texttt{requirements.txt} del generador de carga. La revisión mostró que el archivo lista dependencias, sin evidencia que respalde esas categorías. Es un falso positivo para la asignación. Este caso sugiere medir los errores por tipo de artefacto y comprobar si incorporar ese contexto reduce alertas de configuración sobre manifiestos de dependencias.
+
+\subsection{Validez y alcance}
+La partición por proyectos reduce la exposición a familias repetidas. Los conjuntos controlados comparten, aun así, los mismos escenarios de seguridad y la prueba solo contiene 22 unidades. Además, una ventana de texto puede dejar fuera controles declarados en otro archivo, permisos efectivos o condiciones de la lógica de negocio.
+
+Para ampliar la evaluación se propone etiquetar una muestra externa de alertas y de unidades sin alerta, y comparar TF-IDF por sí solo con TF-IDF más indicadores sintácticos en las mismas particiones. Así se podría estimar cuánto aporta cada representación y si el efecto se mantiene entre lenguajes y tipos de archivo.
+
+\balance
+\section{Conclusiones}
+StaticSecurityScanner integra un modelo supervisado en una CLI que conserva la ubicación y la evidencia de las alertas. La prueba controlada comprobó la cobertura de las nueve categorías objetivo. Los escaneos externos confirmaron que el flujo puede ejecutarse en repositorios con estructuras distintas.
+
+La revisión externa puso en perspectiva ese desempeño. De 121 alertas, solo cinco recibieron una categoría y al menos una de esas asignaciones carecía de evidencia suficiente. Los resultados respaldan el uso del escáner para priorizar fragmentos y conservar la trazabilidad de los hallazgos. Una referencia externa con etiquetas revisadas permitiría medir cuánto cambia esa utilidad al analizar un proyecto nuevo.
+
+\begin{thebibliography}{00}
+\bibitem{project} M. J. García Galarza, C. Campoverde, J. J. Jaguaco Quituisaca y E. P. Obando Zapato, \textquotedblleft{}StaticSecurityScanner\textquotedblright{}, código y notebooks del Laboratorio 1, ESPE, 2026. [En línea]. Disponible: \url{https://github.com/Cotbert2/StaticSecurityScanner}
+\bibitem{web} OWASP Foundation, \textquotedblleft{}OWASP Top 10:2025\textquotedblright{}, 2025. [En línea]. Disponible: \url{https://top10.owasp.org/2025/}
+\bibitem{api} OWASP Foundation, \textquotedblleft{}OWASP API Security Top 10 -- 2023\textquotedblright{}, 2023. [En línea]. Disponible: \url{https://api-security.owasp.org/editions/2023/en/0x00-header/}
+\bibitem{benchmark} OWASP Foundation, \textquotedblleft{}OWASP Benchmark\textquotedblright{}, documentación del proyecto. [En línea]. Disponible: \url{https://owasp.github.io/www-project-benchmark/}
+\bibitem{benchmarkpy} OWASP Benchmark Project, \textquotedblleft{}BenchmarkPython: expectedresults-0.1.csv\textquotedblright{}, 2026. [En línea]. Disponible: \url{https://github.com/OWASP-Benchmark/BenchmarkPython/blob/f1291485808b66e20ddb6b01b10dc71b3df8c8ba/expectedresults-0.1.csv}
+\bibitem{juliet} NSA Center for Assured Software, \textquotedblleft{}Juliet Java 1.3\textquotedblright{}, NIST Software Assurance Reference Dataset, suite 111, 2017. [En línea]. Disponible: \url{https://samate.nist.gov/SARD/test-suites/111}
+\bibitem{sas} SAS Institute, \textquotedblleft{}Data Mining and SEMMA\textquotedblright{}, en \textit{Data Mining Using SAS Enterprise Miner: A Case Study Approach}, 3.ª ed. [En línea]. Disponible: \url{https://support.sas.com/documentation/cdl/en/emcs/66392/HTML/default/n0pejm83csbja4n1xueveo2uoujy.htm}
+\bibitem{groupcv} Scikit-learn Developers, \textquotedblleft{}Cross-validation: evaluating estimator performance\textquotedblright{}, documentación de scikit-learn. [En línea]. Disponible: \url{https://scikit-learn.org/stable/modules/cross_validation.html}
+\bibitem{tfidf} Scikit-learn Developers, \textquotedblleft{}TfidfVectorizer\textquotedblright{}, documentación de scikit-learn. [En línea]. Disponible: \url{https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html}
+\bibitem{logit} Scikit-learn Developers, \textquotedblleft{}LogisticRegression\textquotedblright{}, documentación de scikit-learn. [En línea]. Disponible: \url{https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html}
+\bibitem{breiman} L. Breiman, \textquotedblleft{}Random Forests\textquotedblright{}, \textit{Machine Learning}, vol. 45, pp. 5--32, 2001, doi: \href{https://doi.org/10.1023/A:1010933404324}{10.1023/A:1010933404324}.
+\bibitem{crapi} OWASP Foundation, \textquotedblleft{}crAPI\textquotedblright{}, repositorio del proyecto. [En línea]. Disponible: \url{https://github.com/OWASP/crAPI}
+\bibitem{boutique} Google Cloud Platform, \textquotedblleft{}Online Boutique: microservices-demo\textquotedblright{}, repositorio del proyecto. [En línea]. Disponible: \url{https://github.com/GoogleCloudPlatform/microservices-demo}
+\end{thebibliography}
+\end{document}
