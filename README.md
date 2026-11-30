@@ -36,12 +36,45 @@ python scripts/preview_features.py
 ```
 
 El diccionario y la procedencia del piloto están en `data/`. Los notebooks
-cubren las cinco fases de SEMMA con el piloto. Ejecuta `04_model.ipynb` para
-comparar dos clasificadores y guardar el pipeline binario en `models/pilot.joblib`.
-Luego ejecuta `05_assess.ipynb` para evaluar el proyecto reservado y generar
-`reports/pilot/assessment.json` y `reports/pilot/assessment.html`. Los resultados
-describen el piloto. El dataset final, la clasificación OWASP y el comando
-`scan` siguen pendientes.
+del laboratorio usan el dataset ampliado descrito a continuación.
+
+## Laboratorio SEMMA
+
+Desde la raíz del repositorio, con la instalación del extra `semma`:
+
+```bash
+python3 scripts/fetch_public_datasets.py
+python3 scripts/build_dataset.py
+python3 scripts/fetch_assessment_projects.py
+jupyter lab
+```
+
+Ejecuta los notebooks de `01_sample.ipynb` a `05_assess.ipynb` en ese orden.
+Sample materializa el CSV de trabajo. Model guarda el clasificador seleccionado
+y su preprocesamiento en `models/scanner.joblib`. Assess compara ambos candidatos
+en la prueba y guarda los resultados del escáner en proyectos reservados. El
+[dataset](data/dataset_sources.md) se reconstruye a partir de sus fuentes fijadas.
+
+## Escaneo estático
+
+Con la CLI instalada y el modelo entrenado, ejecuta desde la raíz del proyecto
+que quieras analizar:
+
+```bash
+static-security-scanner scan . --standards owasp2025,api2023 --format json,html --output reportes
+```
+
+Con una instalación editable se usa `models/scanner.joblib` de este repositorio.
+Para otra instalación o artefacto, indica `--model /ruta/scanner.joblib` o configura
+`SSC_MODEL`. Usa modelos serializados de procedencia conocida. El extra `scan`
+instala las dependencias de inferencia.
+
+La herramienta analiza Java, Python, definiciones OpenAPI/Swagger y
+configuraciones reconocidas. Extrae ventanas de hasta 120 líneas y conserva su
+ubicación. Los reportes incluyen los dos catálogos y marcan los hallazgos
+como pendientes de verificación. El modelo aprende patrones de texto y señales
+sintácticas. La evaluación en ejemplos controlados y el escaneo de repositorios
+externos se interpretan por separado.
 
 ## Inventario preliminar de un proyecto
 
@@ -64,7 +97,7 @@ manifiestos y de archivos fuente Java, Python, JavaScript y TypeScript. Un
 - `docs/` se reserva para el informe técnico y los reportes versionados.
 
 El extra `semma` incluye las herramientas de notebooks. El extra `scan`
-agrupa las dependencias previstas para la inferencia, sin JupyterLab.
+agrupa las dependencias de inferencia, sin JupyterLab.
 
 ## Fuentes públicas
 

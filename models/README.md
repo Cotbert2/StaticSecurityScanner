@@ -1,7 +1,7 @@
 # Modelos
 
-El notebook `04_model.ipynb` escribe `pilot.joblib` en este directorio.
-El archivo local contiene el clasificador y el vectorizador ajustados.
-Se excluye de Git porque se puede regenerar con el piloto. Carga archivos
-serializados únicamente de procedencia conocida. El artefacto definitivo
-se seleccionará con el dataset final y sus resultados de validación.
+`04_model.ipynb` guarda el pipeline seleccionado en `scanner.joblib` y los
+candidatos en `candidates.joblib`. El comando `scan` consume el primero;
+`05_assess.ipynb` usa ambos para documentar la evaluación. Los artefactos se
+generan con el dataset fijado y se excluyen de Git. Carga archivos
+serializados únicamente de procedencia conocida.
