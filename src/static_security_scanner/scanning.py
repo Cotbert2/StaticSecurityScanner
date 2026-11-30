@@ -23,10 +23,10 @@ def evidence_excerpt(content):
     )
 
 
-def scan(project: Path, artifact: dict, standards):
+def scan(project: Path, artifact: dict, standards, *, paths=None):
     inventory = discover_project(project)
     skipped = []
-    units = list(scan_units(inventory, skipped))
+    units = list(scan_units(inventory, skipped, paths))
     categories = set().union(*(CATALOGS[standard] for standard in standards))
     findings = []
     for start in range(0, len(units), 128):

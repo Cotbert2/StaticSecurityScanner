@@ -34,21 +34,24 @@ def source_units(inventory):
 API_SOURCE = (
     '@getmapping', '@postmapping', '@putmapping', '@deletemapping', '@patchmapping',
     '@requestmapping', '@path(', '@app.route(', '@router.', '@app.get(', '@app.post(',
-    '@app.put(', '@app.delete(', '@app.patch(', 'doGet(', 'doPost(',
+    '@app.put(', '@app.delete(', '@app.patch(', 'doGet(', 'doPost(', '@controller(', '@get(', '@post(', '@patch(',
+    '@put(', '@delete(', '@all(',
 )
 
 
-def scan_units(inventory, skipped):
+def scan_units(inventory, skipped, paths=None):
     """Extrae ventanas de código manteniendo las líneas del archivo original."""
     root = Path(inventory["project_root"])
     sources = [
         record for record in inventory["source_files"]
-        if record["language"] in {"Java", "Python"}
+        if record["language"] in {"Java", "Python", "TypeScript"}
     ]
     records = [(record, 'source') for record in sources]
     records += [(record, 'config') for record in inventory["configuration_files"]]
     for record, kind in records:
         relative = record["path"]
+        if paths is not None and relative not in paths:
+            continue
         path = root / relative
         try:
             if path.stat().st_size > 1024 * 1024:

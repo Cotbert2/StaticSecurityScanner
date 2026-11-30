@@ -39,7 +39,21 @@ def main(argv: list[str] | None = None) -> None:
     scan.add_argument("--format", default="json,html")
     scan.add_argument("--output", type=Path, default=Path("reports"))
 
+    gate = commands.add_parser("scan-pr", help="Evalúa los archivos modificados en un PR")
+    gate.add_argument("project", type=Path)
+    gate.add_argument("--base", required=True)
+    gate.add_argument("--head", required=True)
+    gate.add_argument("--model", type=Path, required=True)
+    gate.add_argument("--output", type=Path, required=True)
+
     args = parser.parse_args(argv)
+    if args.command == "scan-pr":
+        from .ci import run_gate
+
+        try:
+            raise SystemExit(run_gate(args.project, args.model, args.base, args.head, args.output))
+        except OSError as error:
+            parser.exit(2, f"Error al guardar el reporte: {error}\n")
     if args.command is None:
         parser.print_help()
         return
