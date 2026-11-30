@@ -3,3 +3,16 @@ CWE-489,A02:2025,https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration
 CWE-614,A02:2025,https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/,Mapeo del piloto para cookie de sesión sin Secure
 CWE-489,API8:2023,https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/,Mapeo contextual para configuración de un servicio API
 CWE-614,API8:2023,https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/,Mapeo contextual para cookie de sesión de un servicio API
+CWE-22,A01:2025,https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/,Restricción indebida de rutas de acceso
+CWE-639,A01:2025,https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/,Autorización por objeto
+CWE-639,API1:2023,https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/,Aplica cuando el objeto se solicita por API
+CWE-287,A07:2025,https://top10.owasp.org/2025/A07_2025-Authentication_Failures/,Autenticación incorrecta
+CWE-287,API2:2023,https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/,Aplica a la autenticación de un endpoint
+CWE-770,API4:2023,https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/,Aplica cuando un endpoint asigna recursos sin límites
+CWE-327,A04:2025,https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/,Algoritmo criptográfico inadecuado
+CWE-328,A04:2025,https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/,Hash débil en un contexto de seguridad
+CWE-330,A04:2025,https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/,Aleatoriedad insuficiente para una operación de seguridad
+CWE-89,A05:2025,https://top10.owasp.org/2025/A05_2025-Injection/,Datos incorporados a una consulta SQL
+CWE-79,A05:2025,https://top10.owasp.org/2025/A05_2025-Injection/,Datos interpretados como contenido activo de una página
+CWE-502,A08:2025,https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/,Deserialización de datos no confiables
+CWE-396,A10:2025,https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/,Captura de una excepción demasiado genérica

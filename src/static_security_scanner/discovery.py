@@ -2,7 +2,12 @@
 import os
 from pathlib import Path
 
-MANIFESTS = {"package.json", "pom.xml", "requirements.txt", "pyproject.toml"}
+MANIFESTS = {"package.json", "pom.xml", "build.gradle", "build.gradle.kts",
+             "requirements.txt", "pyproject.toml", "Dockerfile"}
+CONFIG_NAMES = {"dockerfile", "docker-compose.yml", "docker-compose.yaml",
+                "compose.yaml", "compose.yml", "application.properties",
+                "requirements.txt", "pyproject.toml", "pom.xml", "package.json",
+                "build.gradle", "build.gradle.kts"}
 LANGUAGES = {".java": "Java", ".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript",
              ".ts": "TypeScript", ".tsx": "TypeScript"}
 EXCLUDED = {".git", "node_modules", ".venv", "venv", "__pycache__",
@@ -20,6 +25,7 @@ def discover_project(project: Path) -> dict:
         raise ValueError(f"El proyecto no es un directorio existente: {root}")
     candidates = set()
     sources = []
+    configurations = []
 
     def raise_walk_error(error):
         raise error
@@ -39,19 +45,31 @@ def discover_project(project: Path) -> dict:
         ]
         if any(path.name in MANIFESTS for path in regular_files):
             candidates.add(current_path)
-        sources.extend(path for path in regular_files if path.suffix in LANGUAGES)
+        sources.extend(path for path in regular_files if path.suffix.lower() in LANGUAGES)
+        configurations.extend(
+            path for path in regular_files
+            if path.name.lower() in CONFIG_NAMES
+            or path.name.lower().startswith(("application.", "application-", "dockerfile."))
+            or (
+                path.stem.lower().startswith(("openapi", "swagger"))
+                and path.suffix.lower() in {".yaml", ".yml", ".json"}
+            )
+        )
 
-    records = []
-    for path in sorted(sources):
+    def describe(path):
         owner = next((parent for parent in path.parents if parent in candidates), None)
-        records.append({
+        return {
             "path": path.relative_to(root).as_posix(),
-            "language": LANGUAGES[path.suffix],
             "candidate_service": owner.relative_to(root).as_posix() if owner else None,
-        })
+        }
+
+    records = [
+        dict(describe(path), language=LANGUAGES[path.suffix.lower()]) for path in sorted(sources)
+    ]
     return {
         "status": "inventory_only_not_security_analysis",
         "project_root": str(root),
         "candidate_services": sorted(path.relative_to(root).as_posix() for path in candidates),
         "source_files": records,
+        "configuration_files": [describe(path) for path in sorted(configurations)],
     }

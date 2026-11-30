@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from . import pilot
@@ -30,6 +31,14 @@ def main(argv: list[str] | None = None) -> None:
     )
     discover.add_argument("project", type=Path, nargs="?", default=Path("."))
 
+    scan = commands.add_parser("scan", help="Analiza un proyecto con el modelo entrenado")
+    scan.add_argument("project", type=Path, nargs="?", default=Path("."))
+    default_model = Path(__file__).resolve().parents[2] / "models" / "scanner.joblib"
+    scan.add_argument("--model", type=Path, default=Path(os.environ.get("SSC_MODEL", default_model)))
+    scan.add_argument("--standards", default="owasp2025,api2023")
+    scan.add_argument("--format", default="json,html")
+    scan.add_argument("--output", type=Path, default=Path("reports"))
+
     args = parser.parse_args(argv)
     if args.command is None:
         parser.print_help()
@@ -38,6 +47,26 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.command == "discover":
             print(json.dumps(discover_project(args.project), ensure_ascii=False, indent=2))
+            return
+
+        if args.command == "scan":
+            from .experiment import load_model
+            from .reporting import write_reports
+            from .scanning import scan as scan_project
+            from .taxonomy import CATALOGS
+
+            standards = tuple(dict.fromkeys(args.standards.lower().split(",")))
+            formats = tuple(dict.fromkeys(args.format.lower().split(",")))
+            if set(standards) - set(CATALOGS):
+                raise ValueError("Los estándares disponibles son owasp2025 y api2023.")
+            if set(formats) - {"json", "html"}:
+                raise ValueError("Los formatos disponibles son json y html.")
+            payload = scan_project(args.project, load_model(args.model), standards)
+            paths = write_reports(payload, args.output, "analysis", formats=formats)
+            print(f"Servicios candidatos: {len(payload['services'])} | "
+                  f"Archivos: {payload['files_analyzed']} | Hallazgos: {len(payload['findings'])}")
+            for path in paths:
+                print(path)
             return
 
         rows = pilot.validate(args.input)
@@ -50,4 +79,5 @@ def main(argv: list[str] | None = None) -> None:
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
     except ModuleNotFoundError as error:
-        parser.exit(1, f"Falta {error.name}. Instala las dependencias con pip install -e '.[semma]'.\n")
+        extra = "scan" if args.command == "scan" else "semma"
+        parser.exit(1, f"Falta {error.name}. Instala las dependencias con pip install -e '.[{extra}]'.\n")
