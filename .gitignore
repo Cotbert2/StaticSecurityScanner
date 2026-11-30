@@ -11,3 +11,5 @@ dist/
 /models/*.joblib
 
 /data/raw/
+
+/data/dataset.csv
