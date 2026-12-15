@@ -39,7 +39,7 @@ def scan(project: Path, artifact: dict, standards, *, paths=None):
                 applicable -= set(CATALOGS[API]) - {'API8:2023'} if unit.artifact_type == 'config' else set(CATALOGS[API])
             if not applicable and 'vulnerable' not in predicted:
                 continue
-            severity = 'alta' if applicable & {'A01:2025', 'A05:2025', 'API1:2023', 'API2:2023'} else 'media'
+            severity = 'alta' if applicable & {'A01:2025', 'A05:2025', 'API1:2023', 'API2:2023', 'API10:2023'} else 'media'
             if not applicable:
                 severity = 'por determinar'
             findings.append({

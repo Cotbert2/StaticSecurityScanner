@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .reporting import write_reports
 
-BLOCKING_CATEGORIES = frozenset({'A01:2025', 'A05:2025', 'API1:2023', 'API2:2023'})
+BLOCKING_CATEGORIES = frozenset({'A01:2025', 'A05:2025', 'API1:2023', 'API2:2023', 'API10:2023'})
 BLOCKING_SCORE = 0.80
 COMMIT = re.compile(r'[a-f0-9]{40}')
 
