@@ -27,7 +27,7 @@ def partition(path):
 
 def labels(row):
     values = [value for field in LABEL_FIELDS for value in row[field].split('|') if value]
-    return values + (['vulnerable'] if row['is_vulnerable'] == '1' else [])
+    return values + (['vulnerable'] if str(row['is_vulnerable']) == '1' else [])
 
 
 def fit_candidates(train, validation):
