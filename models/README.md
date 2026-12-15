@@ -9,9 +9,14 @@ serializados únicamente de procedencia conocida.
 ## Modelo para integración continua
 
 `ci-scanner.joblib` conserva las características y clasificadores del
-experimento SEMMA ajustado con ejemplos adicionales de TypeScript/NestJS.
-Se genera con `python scripts/train_ci_model.py` después de construir el
-dataset. `ci-typescript-assessment.json` contiene la evaluación controlada
-y la versión de scikit-learn que usa el workflow. La prueba de cuatro
-fragmentos muestra cobertura inicial de autorización y autenticación.
-No estima el rendimiento sobre todos los controladores de NestJS.
+experimento SEMMA ajustado con ejemplos controlados de TypeScript/NestJS y
+configuración (`src/static_security_scanner/controlled_ci.py`). Se genera con
+`python scripts/train_ci_model.py` después de construir el dataset.
+`ci-typescript-assessment.json` contiene la evaluación controlada y la versión
+de scikit-learn que usa el workflow. Los casos controlados cubren las diez
+categorías de OWASP Top 10:2025 y las diez de OWASP API Security Top 10:2023;
+la prueba de 42 fragmentos (vulnerables y seguros) muestra la cobertura inicial
+de las categorías, pero no estima el rendimiento sobre todos los controladores
+reales de NestJS. Las etiquetas de entrenamiento incluyen CWE y OWASP según
+`data/cwe_owasp.csv`; las nuevas categorías se reportan como hallazgos y la
+política de bloqueo del pipeline se mantiene en `ci.py`.

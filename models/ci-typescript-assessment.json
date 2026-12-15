@@ -4,36 +4,99 @@
     "scikit-learn": "1.9.1"
   },
   "validation_macro_f1": {
-    "logistic_regression": 1.0,
-    "random_forest": 0.4728395061728395
+    "logistic_regression": 0.9924812030075189,
+    "random_forest": 0.3097402597402597
   },
+  "controlled_cases": {
+    "train": 84,
+    "validation": 42,
+    "test": 42
+  },
+  "labels": [
+    "A01:2025",
+    "A02:2025",
+    "A03:2025",
+    "A04:2025",
+    "A05:2025",
+    "A06:2025",
+    "A07:2025",
+    "A08:2025",
+    "A09:2025",
+    "A10:2025",
+    "API10:2023",
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API7:2023",
+    "API8:2023",
+    "API9:2023",
+    "CWE-1059",
+    "CWE-1104",
+    "CWE-117",
+    "CWE-20",
+    "CWE-22",
+    "CWE-285",
+    "CWE-287",
+    "CWE-327",
+    "CWE-328",
+    "CWE-330",
+    "CWE-396",
+    "CWE-489",
+    "CWE-502",
+    "CWE-532",
+    "CWE-602",
+    "CWE-614",
+    "CWE-639",
+    "CWE-770",
+    "CWE-79",
+    "CWE-799",
+    "CWE-89",
+    "CWE-915",
+    "CWE-918",
+    "vulnerable"
+  ],
   "typescript_controlled_test": {
-    "count": 4,
+    "count": 42,
     "owasp_macro_f1": 1.0,
     "report": {
       "A01:2025": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 1.0
+        "support": 2.0
       },
       "A02:2025": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "A03:2025": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
       },
       "A04:2025": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
       },
       "A05:2025": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "A06:2025": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "A07:2025": {
         "precision": 1.0,
@@ -42,16 +105,28 @@
         "support": 1.0
       },
       "A08:2025": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "A09:2025": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
       },
       "A10:2025": {
         "precision": 0.0,
         "recall": 0.0,
         "f1-score": 0.0,
         "support": 0.0
+      },
+      "API10:2023": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "API1:2023": {
         "precision": 1.0,
@@ -65,23 +140,83 @@
         "f1-score": 1.0,
         "support": 1.0
       },
+      "API3:2023": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
       "API4:2023": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "API5:2023": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "API6:2023": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "API7:2023": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "API8:2023": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "API9:2023": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-1059": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-1104": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "CWE-117": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-20": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-22": {
         "precision": 0.0,
         "recall": 0.0,
         "f1-score": 0.0,
         "support": 0.0
+      },
+      "CWE-285": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-287": {
         "precision": 1.0,
@@ -96,16 +231,16 @@
         "support": 0.0
       },
       "CWE-328": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-330": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-396": {
         "precision": 0.0,
@@ -114,22 +249,34 @@
         "support": 0.0
       },
       "CWE-489": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-502": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-532": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-602": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-614": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-639": {
         "precision": 1.0,
@@ -138,58 +285,126 @@
         "support": 1.0
       },
       "CWE-770": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-79": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-799": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "CWE-89": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 0.0
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-915": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "CWE-918": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
       },
       "vulnerable": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 2.0
+        "support": 21.0
       },
       "micro avg": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 8.0
+        "support": 68.0
       },
       "macro avg": {
-        "precision": 0.28,
-        "recall": 0.28,
-        "f1-score": 0.28,
-        "support": 8.0
+        "precision": 0.9090909090909091,
+        "recall": 0.9090909090909091,
+        "f1-score": 0.9090909090909091,
+        "support": 68.0
       },
       "weighted avg": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 8.0
+        "support": 68.0
       },
       "samples avg": {
         "precision": 0.5,
         "recall": 0.5,
         "f1-score": 0.5,
-        "support": 8.0
+        "support": 68.0
       }
     },
     "confusion": {
       "A01:2025": [
         [
-          3,
+          40,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "A02:2025": [
+        [
+          40,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "A03:2025": [
+        [
+          40,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "A04:2025": [
+        [
+          40,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "A05:2025": [
+        [
+          40,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "A06:2025": [
+        [
+          41,
           0
         ],
         [
@@ -197,39 +412,9 @@
           1
         ]
       ],
-      "A02:2025": [
-        [
-          4,
-          0
-        ],
-        [
-          0,
-          0
-        ]
-      ],
-      "A04:2025": [
-        [
-          4,
-          0
-        ],
-        [
-          0,
-          0
-        ]
-      ],
-      "A05:2025": [
-        [
-          4,
-          0
-        ],
-        [
-          0,
-          0
-        ]
-      ],
       "A07:2025": [
         [
-          3,
+          41,
           0
         ],
         [
@@ -239,17 +424,27 @@
       ],
       "A08:2025": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
+          1
+        ]
+      ],
+      "A09:2025": [
+        [
+          40,
           0
+        ],
+        [
+          0,
+          2
         ]
       ],
       "A10:2025": [
         [
-          4,
+          42,
           0
         ],
         [
@@ -257,9 +452,19 @@
           0
         ]
       ],
+      "API10:2023": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
       "API1:2023": [
         [
-          3,
+          41,
           0
         ],
         [
@@ -269,7 +474,17 @@
       ],
       "API2:2023": [
         [
-          3,
+          41,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "API3:2023": [
+        [
+          41,
           0
         ],
         [
@@ -279,27 +494,107 @@
       ],
       "API4:2023": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
+          1
+        ]
+      ],
+      "API5:2023": [
+        [
+          41,
           0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "API6:2023": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "API7:2023": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
         ]
       ],
       "API8:2023": [
         [
-          4,
+          40,
           0
         ],
         [
           0,
+          2
+        ]
+      ],
+      "API9:2023": [
+        [
+          41,
           0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "CWE-1059": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "CWE-1104": [
+        [
+          40,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "CWE-117": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "CWE-20": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
         ]
       ],
       "CWE-22": [
         [
-          4,
+          42,
           0
         ],
         [
@@ -307,9 +602,19 @@
           0
         ]
       ],
+      "CWE-285": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
       "CWE-287": [
         [
-          3,
+          41,
           0
         ],
         [
@@ -319,7 +624,7 @@
       ],
       "CWE-327": [
         [
-          4,
+          42,
           0
         ],
         [
@@ -329,27 +634,27 @@
       ],
       "CWE-328": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
-          0
+          1
         ]
       ],
       "CWE-330": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
-          0
+          1
         ]
       ],
       "CWE-396": [
         [
-          4,
+          42,
           0
         ],
         [
@@ -359,37 +664,57 @@
       ],
       "CWE-489": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
-          0
+          1
         ]
       ],
       "CWE-502": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
+          1
+        ]
+      ],
+      "CWE-532": [
+        [
+          41,
           0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "CWE-602": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
         ]
       ],
       "CWE-614": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
-          0
+          1
         ]
       ],
       "CWE-639": [
         [
-          3,
+          41,
           0
         ],
         [
@@ -399,42 +724,72 @@
       ],
       "CWE-770": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
-          0
+          1
         ]
       ],
       "CWE-79": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
+          1
+        ]
+      ],
+      "CWE-799": [
+        [
+          41,
           0
+        ],
+        [
+          0,
+          1
         ]
       ],
       "CWE-89": [
         [
-          4,
+          41,
           0
         ],
         [
           0,
+          1
+        ]
+      ],
+      "CWE-915": [
+        [
+          41,
           0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "CWE-918": [
+        [
+          41,
+          0
+        ],
+        [
+          0,
+          1
         ]
       ],
       "vulnerable": [
         [
-          2,
+          21,
           0
         ],
         [
           0,
-          2
+          21
         ]
       ]
     },
